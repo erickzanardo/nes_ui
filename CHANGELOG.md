@@ -1,3 +1,6 @@
+# 0.32.1
+  - fix: Keep the child state when an overlay screen transition (e.g. `NesVerticalGridTransition`) completes, instead of recreating it.
+
 # 0.32.0
   - feat: Add `NesIcons.magnifier`.
   - chore: Bump `mini_sprite` to `^0.2.0` and `flutter_mini_sprite` to `^0.1.0`.

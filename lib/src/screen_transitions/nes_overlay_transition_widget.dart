@@ -25,21 +25,31 @@ abstract class NesOverlayTransitionWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final nesTheme = context.nesThemeExtension<NesTheme>();
+    final value = animation.value;
+    final isCompleted = value == 1;
 
-    if (animation.value == 1) {
-      return child;
-    }
-
+    // The child must keep the same position in the tree for the whole
+    // animation, including after it completes. Otherwise its element (and
+    // any state below it) is discarded and recreated when the transition
+    // ends.
     return MouseRegion(
-      cursor: nesTheme.screenTransitionCursor ?? nesTheme.basicCursor,
+      cursor: isCompleted
+          ? MouseCursor.defer
+          : nesTheme.screenTransitionCursor ?? nesTheme.basicCursor,
       child: Stack(
         children: [
-          if (animation.value >= .5) Positioned.fill(child: child),
-          if (animation.value <= .5)
-            Positioned.fill(child: buildOverlay(context, animation.value * 2))
-          else
+          if (value >= .5)
             Positioned.fill(
-              child: buildOverlay(context, (1 - animation.value) * 2),
+              key: const ValueKey('nes_transition_child'),
+              child: child,
+            ),
+          if (!isCompleted)
+            Positioned.fill(
+              key: const ValueKey('nes_transition_overlay'),
+              child: buildOverlay(
+                context,
+                value <= .5 ? value * 2 : (1 - value) * 2,
+              ),
             ),
         ],
       ),
